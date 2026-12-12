@@ -40,7 +40,7 @@ jobs:
 
       - name: Commit the static copy
         run: |
-          rsync -a --delete --exclude .git --exclude .github --exclude tools --exclude README.md /tmp/site/ ./
+          rsync -a --delete --exclude .git --exclude .github --exclude tools --exclude README.md --exclude .cpanel.yml /tmp/site/ ./
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
