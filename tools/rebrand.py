@@ -7,15 +7,36 @@ Only words people read are changed: page text, <title>, alt/title/aria-label/
 placeholder attributes, meta descriptions and JSON-LD names. Links, file names,
 email addresses, CSS classes and scripts are left alone so nothing breaks.
 
-The one exception is CONTACT below: LCSIAM's own email and room, which are
-replaced everywhere in a page, mailto: links included.
+The exceptions are CONTACT below: LCSIAM's own email and room, which are
+replaced everywhere in a page, mailto: links included; and the header logo
+(OLD_LOGO), which is swapped for the Language Center logo kept in tools/assets.
 """
 import json
 import os
 import re
+import shutil
 import sys
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "site"
+
+# LCSIAM's header logo. WordPress still serves the old grey LCIC logo, so every
+# <img> of it is pointed at the Language Center logo, which main() copies from
+# tools/assets into the site. Width 300 is the most it shows at; the header
+# column and max-width:100% shrink it further on narrow screens.
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+LOGO_DIR = "wp-content/uploads/lcsiam"
+LOGO_FILES = ("language-center-logo.png", "language-center-logo-375w.png")
+OLD_LOGO = re.compile(
+    r"""<img\b[^>]*?\bsrc=(["'])([^"']*?)wp-content/uploads/2025/10/Untitled-design-1\.png\1[^>]*>""", re.I)
+
+
+def new_logo(m):
+    p = m.group(2) + LOGO_DIR + "/"
+    return ('<img alt="Language Center, Siam University" class="attachment-full size-full lcsiam-logo" '
+            'width="300" height="119" sizes="300px" '
+            f'src="{p}language-center-logo.png" '
+            f'srcset="{p}language-center-logo-375w.png 375w, {p}language-center-logo.png 750w">')
+
 
 # LCSIAM's contact details. The WordPress site still shows the old ones, so they
 # are swapped on every page, links included. Each entry: (pattern, replacement).
@@ -116,6 +137,7 @@ def fix_jsonld(m):
 
 
 def fix_html(doc):
+    doc = OLD_LOGO.sub(new_logo, doc)
     for pat, rep in CONTACT:
         doc = pat.sub(rep, doc)
     doc = JSONLD.sub(fix_jsonld, doc)
@@ -136,6 +158,10 @@ def fix_html(doc):
 
 
 def main():
+    dest = os.path.join(OUT, *LOGO_DIR.split("/"))
+    os.makedirs(dest, exist_ok=True)
+    for name in LOGO_FILES:
+        shutil.copyfile(os.path.join(ASSETS, name), os.path.join(dest, name))
     changed = 0
     for root, _, files in os.walk(OUT):
         for name in files:
