@@ -1,0 +1,7 @@
+---
+# cPanel > Git Version Control > Manage > Pull or Deploy > "Deploy HEAD Commit"
+# copies the static site into the lcsiam.com folder (host files there are kept).
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/zcgwpszw/public_html/lcsiam.com/
+    - /bin/rsync -a --exclude=.git --exclude=.github --exclude=tools --exclude=.cpanel.yml --exclude=README.md --exclude=mirror-report.txt ./ $DEPLOYPATH || /bin/cp -R ./* $DEPLOYPATH
