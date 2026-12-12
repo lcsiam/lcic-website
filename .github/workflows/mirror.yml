@@ -35,6 +35,9 @@ jobs:
       - name: Download the site
         run: python tools/mirror.py /tmp/site
 
+      - name: Rebrand LCIC to LCSIAM
+        run: python tools/rebrand.py /tmp/site
+
       - name: Commit the static copy
         run: |
           rsync -a --delete --exclude .git --exclude .github --exclude tools --exclude README.md /tmp/site/ ./
