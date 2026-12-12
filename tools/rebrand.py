@@ -6,6 +6,9 @@ Run by .github/workflows/mirror.yml after the download:  python tools/rebrand.py
 Only words people read are changed: page text, <title>, alt/title/aria-label/
 placeholder attributes, meta descriptions and JSON-LD names. Links, file names,
 email addresses, CSS classes and scripts are left alone so nothing breaks.
+
+The one exception is CONTACT below: LCSIAM's own email and room, which are
+replaced everywhere in a page, mailto: links included.
 """
 import json
 import os
@@ -13,6 +16,15 @@ import re
 import sys
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "site"
+
+# LCSIAM's contact details. The WordPress site still shows the old ones, so they
+# are swapped on every page, links included. Each entry: (pattern, replacement).
+CONTACT = [
+    (re.compile(r"\blcic@siam\.edu\b", re.I), "lcsiam@siam.edu"),
+    # "Building 2, Room 2-302", "Building 2 • Room 2-302", "2nd Building, Room 2-302"
+    (re.compile(r"\b(?:Building\s+2|2nd\s+Building)(\s*[,•·]\s*)Room\s+2-302\b", re.I), r"Building 19\1Room 19-1205"),
+    (re.compile(r"\bRoom\s+2-302\b", re.I), "Room 19-1205"),
+]
 
 # Longest phrases first. Each entry: (pattern, replacement).
 PHRASES = [
@@ -104,6 +116,8 @@ def fix_jsonld(m):
 
 
 def fix_html(doc):
+    for pat, rep in CONTACT:
+        doc = pat.sub(rep, doc)
     doc = JSONLD.sub(fix_jsonld, doc)
     parts = TOKENS.split(doc)
     out = []
