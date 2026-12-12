@@ -1,0 +1,122 @@
+Static copy of https://lcic.icosiam.com
+Made 2026-12-12 06:50 UTC
+
+Pages: 79
+  /
+  /2023/03/29/abstract-writing-workshop/
+  /2023/09/17/freshy-day/
+  /2023/11/15/email-writing-workshop/
+  /2024/01/22/orientation/
+  /2024/03/22/creative-writing-workshop/
+  /2024/05/13/lcic-english-camp/
+  /2024/07/17/all-about-thailand-emma-ten-hoopen/
+  /2024/07/19/my-first-time-in-thailand/
+  /2024/07/19/my-semester-abroad-in-thailand/
+  /2024/07/24/accent-learning/
+  /2024/07/29/cultural-and-educational-experiences-in-thailand/
+  /2024/10/29/real-life-real-english/
+  /2025/02/28/english-camp-2025/
+  /2025/03/01/lcic-ielts/
+  /2025/03/17/learn-together-1-2024/
+  /2025/03/18/thai-cooking-class/
+  /2025/03/24/expressive-writing-through-art/
+  /2025/05/29/japanese-class-calligraphy/
+  /2025/06/06/story-writing-competiton/
+  /2025/06/06/su-talk/
+  /2025/06/09/lcic-semester-1-2024-recap-clone/
+  /2025/09/26/start-up-pitches-workshop/
+  /2025/12/05/story-writing-2024/
+  /2026/03/30/the-green-pitch-battle/
+  /2026/03/31/story-writing-2025/
+  /2026/04/03/english-camp-2026/
+  /2026/05/21/duolingo-english-test/
+  /2026/06/05/lcic-recap-2025/
+  /2026/07/03/excellent-ielts-test-centre-recognition/
+  /2026/07/07/cefr-test-preparation-workshop/
+  /2026/07/15/presentation-training/
+  /about-us/
+  /academic-staff/
+  /apply/
+  /category/all-events/
+  /category/all-events/lcic-camp/
+  /category/all-events/lcic-class-overview/
+  /category/all-events/page/2/
+  /category/all-events/workshop/
+  /category/articles/
+  /category/articles/thai-language-usage-for-communication/
+  /category/lcic-activities/
+  /category/others/
+  /category/staff-training/
+  /contact-us/
+  /courses-for-special-purposes-2/
+  /courses-for-special-purposes/
+  /credit-course/
+  /data-dashboard/
+  /downloads/
+  /e-learning/
+  /elementor-hf/elementor-3721/
+  /elementor-hf/footer-2-0/
+  /elementor-hf/footer/
+  /elementor-hf/header/
+  /elementor-hf/post/
+  /elementskit-content/dynamic-content-widget-76c2771-99/
+  /exam-preparation-courses/
+  /faq/
+  /individual-study/
+  /lcic-office-announcement/
+  /mastermega-content/mastermega-content-megamenu-menuitem/
+  /news-events/
+  /our-services/
+  /proofreading/
+  /rules-and-regulations/
+  /si-test-form/
+  /si-test-information/
+  /si-test/
+  /skill-based-course/
+  /stu/
+  /student-journal/
+  /tag/lcic-activities/
+  /tag/workshop/
+  /testimonials/
+  /thai-language-article/
+  /thai-language-course/
+  /timetable/
+
+Files: 2291
+
+Not copied (33):
+  /english-bridging-program/  404
+  /online-english-entry-test/  404
+  /our-courses/  404
+  /wp-/  404
+  /wp-content/plugins/elementor/assets/js/.086261d3e9c4d8037686.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.0ba9114964acf4c37ca2.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.0c2b498e3e0695a1dc19.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.0c9960167105139d27c9.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.3023894100138e442ab0.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.3b079824c37a5fe2bdaa.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.4340b64226322f36bcc0.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.6e96510afa701d1f2ebc.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.7310c276bc7865a3d438.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.7a338e6d7e060c473993.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.8b25f3674c29b829a867.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.a1f44406e887981f48c7.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.a6e6a043444b62f64f82.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.b1057ba870016558bce1.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.b75e66d2aca6f6ee742e.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.b9a0ab19c7c872c405d7.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.c3950c6b190ca134bc8d.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.d65899d232b5339510d7.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.e7e069c4e656425c51f8.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.eb787fc2b296f56e6e5f.bundle.js  404
+  /wp-content/plugins/elementor/assets/js/.fd509aa768e7b35a8e32.bundle.js  404
+  /wp-content/plugins/exclusive-addons-for-elementor/assets/vendor/fonts/feathericons/feathericons.eot  404
+  /wp-content/plugins/exclusive-addons-for-elementor/assets/vendor/fonts/feathericons/feathericons.svg  404
+  /wp-content/plugins/exclusive-addons-for-elementor/assets/vendor/fonts/feathericons/feathericons.ttf  404
+  /wp-content/plugins/exclusive-addons-for-elementor/assets/vendor/fonts/feathericons/feathericons.woff  404
+  /wp-content/plugins/exclusive-addons-for-elementor/assets/vendor/img/triangle.svg  404
+  /wp-content/plugins/exclusive-addons-for-elementor/assets/vendor/img/triangle2.svg  404
+  /wp-content/uploads/2021/09/Untitled-design-2-e1686928323441.png  404
+  /wp-content/uploads/2023/08/SI-TEST_Guideline-2023-1.pdf  404
+
+Too big for GitHub (0):

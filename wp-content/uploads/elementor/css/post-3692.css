@@ -1,0 +1,97 @@
+.elementor-3692 .elementor-element.elementor-element-3e25dd9{margin-top:50px;margin-bottom:50px;}.elementor-3692 .elementor-element.elementor-element-1532817b.xpro-widget-bg-overlay:before{transition:background 0.3s;}@media(max-width:1024px){.elementor-3692 .elementor-element.elementor-element-3e25dd9{margin-top:50px;margin-bottom:50px;}}@media(max-width:767px){.elementor-3692 .elementor-element.elementor-element-3e25dd9{margin-top:50px;margin-bottom:50px;}}/* Start custom CSS for shortcode, class: .elementor-element-1532817b */ /* Apply these styles to the container */
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  background-color: #f9f9f9;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Apply these styles to the section heading */
+.section-heading {
+  margin-bottom: 25px;
+  font-size: 30px;
+  font-weight: bold;
+  color: #ff0000;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Apply these styles to the rows */
+.row {
+  margin-bottom: 30px;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* Apply these styles to the columns */
+.col-half {
+  flex: 0 0 50%;
+  max-width: 50%;
+  padding: 0 10px;
+  box-sizing: border-box;
+}
+
+.col-full {
+  flex: 0 0 100%;
+  max-width: 100%;
+  padding: 0 10px;
+  box-sizing: border-box;
+}
+
+/* Apply these styles to the input fields */
+input[type="text"],
+input[type="email"],
+textarea,
+select,
+input[type="tel"] {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #cccccc;
+  border-radius: 5px;
+  font-size: 16px;
+  background-color: #f2f2f2;
+  transition: border-color 0.3s ease;
+}
+
+/* Apply these styles to the input fields on focus */
+input[type="text"]:focus,
+input[type="email"]:focus,
+textarea:focus,
+select:focus,
+input[type="tel"]:focus {
+  outline: none;
+  border-color: #ff0000;
+}
+/* Apply these styles to the input fields */
+textarea {
+  width: 100%;
+  height: 100px; /* Adjust the height as desired */
+  padding: 10px;
+  border: 1px solid #cccccc;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+
+/* Apply these styles to the submit button */
+input[type="submit"] {
+  background-color: #ff0000;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  padding: 15px 30px;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+input[type="submit"]:hover {
+  background-color: #cc0000;
+}
+@media screen and (max-width: 480px) {
+  .form-container {
+    padding: 10px;
+  }
+} /* End custom CSS */
