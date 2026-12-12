@@ -8,8 +8,9 @@ placeholder attributes, meta descriptions and JSON-LD names. Links, file names,
 email addresses, CSS classes and scripts are left alone so nothing breaks.
 
 The exceptions are CONTACT below: LCSIAM's own email and room, which are
-replaced everywhere in a page, mailto: links included; and the header logo
-(OLD_LOGO), which is swapped for the Language Center logo kept in tools/assets.
+replaced everywhere in a page, mailto: links included; the header logo
+(OLD_LOGO), which is swapped for the Language Center logo kept in tools/assets;
+and the blue LingoCorner button added to the menu after FAQ (add_lingocorner).
 """
 import json
 import os
@@ -36,6 +37,56 @@ def new_logo(m):
             'width="300" height="119" sizes="300px" '
             f'src="{p}language-center-logo.png" '
             f'srcset="{p}language-center-logo-375w.png 375w, {p}language-center-logo.png 750w">')
+
+
+# LingoCorner button, added to the menu right after FAQ: in the desktop menu bar
+# and in the phone menu. It is drawn like the red APPLY button (same pill, size,
+# text and shadow) in LingoCorner's own blue, #1D6AE5 (#1554C4 for the border
+# and on hover). The menu has no room to spare, so on desktop LINGO_CSS lets the
+# menu use its whole header column (Elementor caps it at 89.74%) and narrows the
+# gaps between items; that keeps the bar on one line down to 1280px wide. Pages
+# and blog posts use different header templates, so the CSS finds the menu
+# widget by what it contains rather than by its Elementor id.
+# Matched by its text, not its link: on the FAQ page itself the link is "./".
+FAQ_ITEM = re.compile(
+    r"""<li\b[^>]*>\s*<a\b(?=[^>]*\bclass\s*=\s*["']hfe-menu-item["'])[^>]*>\s*FAQ\s*</a>\s*</li>""")
+LINGO_ITEM = ('<li class="menu-item lcsiam-lingo-item"><a class="lcsiam-lingo-btn" '
+              'href="https://lingocorner.lcsiam.com" target="_blank" rel="noopener">'
+              '<span>LingoCorner</span></a></li>')
+LINGO_MENU_LINK = (".hfe-nav-menu__layout-horizontal .hfe-nav-menu>li>a.hfe-menu-item,"
+                   ".hfe-nav-menu__layout-horizontal .hfe-nav-menu>li>.hfe-has-submenu-container>a.hfe-menu-item")
+LINGO_CSS = (
+    '<style id="lcsiam-lingo-css">'
+    ".lcsiam-lingo-item{display:flex;align-items:center}"
+    ".lcsiam-lingo-btn{display:inline-flex;align-items:center;padding:7.5px 15px;"
+    "font-family:Roboto,sans-serif;font-size:15px;font-weight:700;line-height:24px;"
+    "color:#fff!important;background-color:#1D6AE5;border:3px solid #1554C4;border-radius:20px;"
+    "box-shadow:0 0 10px 0 rgba(88,88,88,.75);text-decoration:none!important;white-space:nowrap;"
+    "transition:.2s linear}"
+    ".lcsiam-lingo-btn span{text-shadow:0 0 10px #9F9B9B}"
+    ".lcsiam-lingo-btn:hover,.lcsiam-lingo-btn:focus{background-color:#1554C4;color:#fff!important}"
+    ".hfe-nav-menu__layout-horizontal .lcsiam-lingo-item{margin-left:8px}"
+    ".hfe-nav-menu__layout-vertical .lcsiam-lingo-item{justify-content:center}"
+    # on tablets and phones the menus fold into a dropdown list (.hfe-dropdown, set by its script)
+    ".hfe-dropdown .lcsiam-lingo-item{margin-left:0;padding:10px 20px;background:#fff;"
+    "border-bottom:1px solid #C4C4C4}"
+    "@media (min-width:1025px){"
+    ".elementor-widget-navigation-menu:has(.hfe-nav-menu__layout-horizontal .lcsiam-lingo-item)"
+    "{--container-widget-width:100%!important;width:100%!important;"
+    "max-width:100%!important}"
+    + LINGO_MENU_LINK + "{padding-left:12px!important;padding-right:12px!important;white-space:nowrap}}"
+    "@media (min-width:1440px){"
+    + LINGO_MENU_LINK + "{padding-left:16px!important;padding-right:16px!important}}"
+    "</style>")
+
+
+def add_lingocorner(doc):
+    if "lcsiam-lingo-item" in doc:
+        return doc
+    doc, n = FAQ_ITEM.subn(lambda m: m.group(0) + LINGO_ITEM, doc)
+    if n:
+        doc = re.sub(r"</head\s*>", lambda m: LINGO_CSS + m.group(0), doc, count=1, flags=re.I)
+    return doc
 
 
 # LCSIAM's contact details. The WordPress site still shows the old ones, so they
@@ -138,6 +189,7 @@ def fix_jsonld(m):
 
 def fix_html(doc):
     doc = OLD_LOGO.sub(new_logo, doc)
+    doc = add_lingocorner(doc)
     for pat, rep in CONTACT:
         doc = pat.sub(rep, doc)
     doc = JSONLD.sub(fix_jsonld, doc)
