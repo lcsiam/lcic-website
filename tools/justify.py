@@ -4,7 +4,9 @@ Used by rebrand.py (justify_text). On the pages listed in JUSTIFY_PAGES (by
 the start of their <title>), the paragraphs WordPress writes in Text Editor
 widgets of the page's own content (not the header or footer) are justified
 instead of having a ragged right edge. Lines that end with a line break,
-like the "Courses Description:" links, stay as they are.
+like the "Courses Description:" links, stay as they are. (Skill Based
+Courses is now rebuilt by tools/skillcourses.py, which justifies its own
+text; this stays as the fallback.)
 """
 import re
 

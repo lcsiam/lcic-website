@@ -6,7 +6,9 @@ icon fonts that the copy doesn't load (Teenyicons, Feather, Remix Icon), so
 most of them show as an empty gap before the course title. Each icon named
 in ICON_SVGS is replaced by a matching line drawing in the widget's own
 colour and size. Essentials of Writing's pen (Font Awesome, which does load)
-is redrawn too, so all five icons have the same style.
+is redrawn too, so all five icons have the same style. (rebuild_skillcourses
+now redraws that page's courses with these drawings itself; this stays as
+the fallback if WordPress's layout changes and the rebuild doesn't apply.)
 """
 import re
 
@@ -70,7 +72,8 @@ def fix_icons(doc):
             changed = True
         pos = end
     if OLD_ICONS_CSS.search(doc):
-        return OLD_ICONS_CSS.sub(lambda _: ICONS_CSS, doc)
-    if changed or "lcsiam-icon" in doc:
+        # dropped once nothing on the page uses it (e.g. after rebuild_skillcourses)
+        return OLD_ICONS_CSS.sub(lambda _: ICONS_CSS if 'class="lcsiam-icon"' in doc else "", doc)
+    if changed or 'class="lcsiam-icon"' in doc:
         doc = re.sub(r"</head\s*>", lambda x: ICONS_CSS + x.group(0), doc, count=1, flags=re.I)
     return doc

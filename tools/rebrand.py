@@ -31,8 +31,9 @@ tools/performance.py); the Apply page's application form
 (rebuild_apply, in tools/apply.py); and the Individual Study page's
 description, photo and Apply now button (rebuild_indstudy, in
 tools/indstudy.py); justified text on the pages listed in
-tools/justify.py (justify_text); and the Skill Based Courses page's course
-icons drawn as inline pictures (fix_icons, in tools/icons.py).
+tools/justify.py (justify_text); the Skill Based Courses page's courses as
+alternating rows (rebuild_skillcourses, in tools/skillcourses.py); and
+course icons drawn as inline pictures (fix_icons, in tools/icons.py).
 """
 import json
 import os
@@ -54,6 +55,7 @@ from apply import rebuild_apply  # noqa: E402
 from indstudy import rebuild_indstudy  # noqa: E402
 from justify import justify_text  # noqa: E402
 from icons import fix_icons  # noqa: E402
+from skillcourses import rebuild_skillcourses  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "site"
 
@@ -350,6 +352,7 @@ def fix_html(doc, root="", page_dir=None):
     doc = style_performance(doc)
     doc = rebuild_apply(doc)
     doc = rebuild_indstudy(doc)
+    doc = rebuild_skillcourses(doc)
     doc = justify_text(doc)
     doc = fix_icons(doc)
     for pat, rep in CONTACT + CORRECTIONS:
