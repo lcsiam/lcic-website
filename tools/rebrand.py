@@ -10,7 +10,8 @@ email addresses, CSS classes and scripts are left alone so nothing breaks.
 The exceptions are CONTACT below: LCSIAM's own email and room, which are
 replaced everywhere in a page, mailto: links included; the header logo
 (OLD_LOGO), which is swapped for the Language Center logo kept in tools/assets;
-and the LingoCorner logo added to the menu after FAQ (add_lingocorner).
+the LingoCorner logo added to the menu after FAQ (add_lingocorner);
+and the IELTS pop-up on the home page (AYS_POPUP), which is removed.
 """
 import json
 import os
@@ -96,6 +97,20 @@ LINGO_CSS = (
     "@media (min-width:1440px){"
     + LINGO_MENU_LINK + "{padding-left:16px!important;padding-right:16px!important}}"
     "</style>")
+
+
+# Ays Popup Box pop-ups to take out, by their id in WordPress. 4 is "IELTS LCIC"
+# (shown as IELTS LCSIAM), which opened over the home page on every visit.
+# Each one's box, <style> and scripts go, ending with the script that sets
+# aysPopupOptions["<id>"]; the plugin's own script then finds no pop-up and
+# does nothing. The other pop-ups (2 English Improvement Plan on Downloads,
+# 5 Timetable on News & Events, also opened by its button, 7 Special IELTS
+# Course on Exam Preparation) are kept.
+REMOVED_POPUPS = ("4",)
+AYS_POPUP = re.compile(
+    r"""[ \t]*<div class=(["'])ays-pb-modals\s+av_pop_modals_(?:%s)\b.*?aysPopupOptions\["(?:%s)"\][^<]*</script>[ \t]*\r?\n?"""
+    % ("|".join(REMOVED_POPUPS), "|".join(REMOVED_POPUPS)),
+    re.S)
 
 
 def add_lingocorner(doc, root=""):
@@ -214,6 +229,7 @@ def fix_jsonld(m):
 
 
 def fix_html(doc, root=""):
+    doc = AYS_POPUP.sub("", doc)
     doc = OLD_LOGO.sub(new_logo, doc)
     doc = add_lingocorner(doc, root)
     for pat, rep in CONTACT:
