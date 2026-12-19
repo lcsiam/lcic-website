@@ -11,8 +11,9 @@ The exceptions are CONTACT below: LCSIAM's own email and room, which are
 replaced everywhere in a page, mailto: links included; the header logo
 (OLD_LOGO), which is swapped for the Language Center logo kept in tools/assets;
 the LingoCorner logo added to the menu after FAQ (add_lingocorner);
-the pop-ups in REMOVED_POPUPS (AYS_POPUP), which are removed; and the header
-search box, made solid white with rounded corners (style_search).
+the pop-ups in REMOVED_POPUPS (AYS_POPUP), which are removed; the header
+search box, made solid white with rounded corners (style_search); and the
+search and filters added to the Downloads page (add_downloads).
 """
 import json
 import os
@@ -101,6 +102,8 @@ LINGO_CSS = (
 
 
 # Ays Popup Box pop-ups to take out, by their id in WordPress:
+#   2  "English Improvement Plan/Guideline", which covered the Downloads page
+#      on every visit; the announcement itself is in the Downloads list
 #   4  "IELTS LCIC" (shown as IELTS LCSIAM), which opened over the home page
 #   5  "Timetable (Semester 1/2026)" (time-table-6.png), which opened over
 #      News & Events; its other trigger, #semester-2023, is on no page
@@ -108,8 +111,8 @@ LINGO_CSS = (
 #      which opened over Exam Preparation Courses
 # Each one's box, <style> and scripts go, ending with the script that sets
 # aysPopupOptions["<id>"]; the plugin's own script then finds no pop-up and
-# does nothing. The other pop-up (2 English Improvement Plan on Downloads) is kept.
-REMOVED_POPUPS = ("4", "5", "7")
+# does nothing.
+REMOVED_POPUPS = ("2", "4", "5", "7")
 AYS_POPUP = re.compile(
     r"""[ \t]*<div class=(["'])ays-pb-modals\s+av_pop_modals_(?:%s)\b.*?aysPopupOptions\["(?:%s)"\][^<]*</script>[ \t]*\r?\n?"""
     % ("|".join(REMOVED_POPUPS), "|".join(REMOVED_POPUPS)),
@@ -149,6 +152,37 @@ def style_search(doc):
     if 'id="lcsiam-search-css"' in doc:
         return OLD_SEARCH_CSS.sub(lambda m: SEARCH_CSS, doc)
     return re.sub(r"</head\s*>", lambda m: SEARCH_CSS + m.group(0), doc, count=1, flags=re.I)
+
+
+# The Downloads page gets a search box, category filters and one clear button
+# per document (tools/assets/downloads.css and downloads.js, copied into the
+# site by main()). The documents still come from the page's WordPress tables:
+# downloads.js reads them, so documents added in WordPress show up by
+# themselves. The <head> script hides the old tables while downloads.js loads
+# and shows them again if it fails or takes over 4 seconds.
+# Raise DOWNLOADS_VERSION when either file changes: browsers may keep CSS and
+# scripts for an hour (.htaccess), and a new ?v= makes them fetch the new one.
+DOWNLOADS_FILES = ("downloads.css", "downloads.js")
+DOWNLOADS_VERSION = "1"
+DOWNLOADS_PAGE = re.compile(r"<h1\b[^>]*>\s*Downloads\s*</h1>", re.I)
+DOWNLOADS_OLD = re.compile(
+    r"""<script id="lcsiam-downloads-flag">.*?</script>|<link\b[^>]*\bid="lcsiam-downloads-css"[^>]*>|"""
+    r"""<script id="lcsiam-downloads-js"[^>]*></script>""", re.S)
+
+
+def add_downloads(doc, root=""):
+    if not DOWNLOADS_PAGE.search(doc) or "xpro-table" not in doc:
+        return doc
+    doc = DOWNLOADS_OLD.sub("", doc)
+    base = f"{root}{LOGO_DIR}/"
+    head = ('<script id="lcsiam-downloads-flag">document.documentElement.classList.add("lcsiam-dl-js");'
+            'setTimeout(function(){if(!window.lcsiamDownloadsReady)'
+            'document.documentElement.classList.remove("lcsiam-dl-js")},4000);</script>\n'
+            f'<link rel="stylesheet" id="lcsiam-downloads-css" href="{base}downloads.css?v={DOWNLOADS_VERSION}" media="all">\n')
+    body = (f'<script id="lcsiam-downloads-js" src="{base}downloads.js?v={DOWNLOADS_VERSION}" defer '
+            'onerror="document.documentElement.classList.remove(\'lcsiam-dl-js\')"></script>\n')
+    doc = re.sub(r"</head\s*>", lambda m: head + m.group(0), doc, count=1, flags=re.I)
+    return re.sub(r"</body\s*>", lambda m: body + m.group(0), doc, count=1, flags=re.I)
 
 
 # LCSIAM's contact details. The WordPress site still shows the old ones, so they
@@ -259,6 +293,7 @@ def fix_html(doc, root=""):
     doc = OLD_LOGO.sub(new_logo, doc)
     doc = add_lingocorner(doc, root)
     doc = style_search(doc)
+    doc = add_downloads(doc, root)
     for pat, rep in CONTACT:
         doc = pat.sub(rep, doc)
     doc = JSONLD.sub(fix_jsonld, doc)
@@ -281,7 +316,7 @@ def fix_html(doc, root=""):
 def main():
     dest = os.path.join(OUT, *LOGO_DIR.split("/"))
     os.makedirs(dest, exist_ok=True)
-    for name in LOGO_FILES + LINGO_FILES:
+    for name in LOGO_FILES + LINGO_FILES + DOWNLOADS_FILES:
         shutil.copyfile(os.path.join(ASSETS, name), os.path.join(dest, name))
     changed = 0
     for root, _, files in os.walk(OUT):
