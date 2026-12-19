@@ -30,8 +30,9 @@ Student Performance page's cards and tabs (style_performance, in
 tools/performance.py); the Apply page's application form
 (rebuild_apply, in tools/apply.py); and the Individual Study page's
 description, photo and Apply now button (rebuild_indstudy, in
-tools/indstudy.py); and justified text on the pages listed in
-tools/justify.py (justify_text).
+tools/indstudy.py); justified text on the pages listed in
+tools/justify.py (justify_text); and the Skill Based Courses page's course
+icons drawn as inline pictures (fix_icons, in tools/icons.py).
 """
 import json
 import os
@@ -52,6 +53,7 @@ from performance import style_performance  # noqa: E402
 from apply import rebuild_apply  # noqa: E402
 from indstudy import rebuild_indstudy  # noqa: E402
 from justify import justify_text  # noqa: E402
+from icons import fix_icons  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "site"
 
@@ -233,6 +235,8 @@ CORRECTIONS = [
     # Downloads: the policy cancels an "I" grade straight to "F" (its PDF is
     # "...Cancellation-of-I-grade-to-derectly-F..."); WordPress says "I" twice.
     (re.compile(r"(Cancellation\s+of\s+%sI%s\s+grade\s+to\s+directly\s+%s)I(%s)" % (_Q, _Q, _Q, _Q)), r"\1F\2"),
+    # Skill Based Courses, Intensive Speaking: "hey will receive" is missing its T
+    (re.compile(r"(speaking\s+strategies\.\s+)hey(\s+will\s+receive\s+constructive\s+feedback)"), r"\1They\2"),
 ]
 
 # Longest phrases first. Each entry: (pattern, replacement).
@@ -347,6 +351,7 @@ def fix_html(doc, root="", page_dir=None):
     doc = rebuild_apply(doc)
     doc = rebuild_indstudy(doc)
     doc = justify_text(doc)
+    doc = fix_icons(doc)
     for pat, rep in CONTACT + CORRECTIONS:
         doc = pat.sub(rep, doc)
     doc = JSONLD.sub(fix_jsonld, doc)
