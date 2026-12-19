@@ -30,7 +30,8 @@ Student Performance page's cards and tabs (style_performance, in
 tools/performance.py); the Apply page's application form
 (rebuild_apply, in tools/apply.py); and the Individual Study page's
 description, photo and Apply now button (rebuild_indstudy, in
-tools/indstudy.py).
+tools/indstudy.py); and justified text on the pages listed in
+tools/justify.py (justify_text).
 """
 import json
 import os
@@ -50,6 +51,7 @@ from lingopromo import add_lingo_promo  # noqa: E402
 from performance import style_performance  # noqa: E402
 from apply import rebuild_apply  # noqa: E402
 from indstudy import rebuild_indstudy  # noqa: E402
+from justify import justify_text  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "site"
 
@@ -344,6 +346,7 @@ def fix_html(doc, root="", page_dir=None):
     doc = style_performance(doc)
     doc = rebuild_apply(doc)
     doc = rebuild_indstudy(doc)
+    doc = justify_text(doc)
     for pat, rep in CONTACT + CORRECTIONS:
         doc = pat.sub(rep, doc)
     doc = JSONLD.sub(fix_jsonld, doc)
