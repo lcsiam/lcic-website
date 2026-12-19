@@ -5,9 +5,9 @@ Element Pack accordion whose skill icons come from icon fonts that do not load
 (Grammar showed a speaker, Reading a box, the rest nothing), and plain boxes
 for the course sites. Here the section's content is rebuilt on the same navy
 background:
-  - each skill is a white rounded row (line icon, name, number of sites,
-    chevron) that opens to show its sites as a two-column list (one column on
-    phones); one skill is open at a time (<details name=...>, no script needed)
+  - each skill is a white rounded row (line icon, name, chevron) that opens
+    to show its sites as a two-column list (one column on phones); one skill
+    is open at a time (<details name=...>, no script needed)
   - the course sites are white rounded cards with the site's own icon (see
     COURSE_LOGOS), its name and address and a "Visit website" link
 All links open in a new tab. The skills, their sites and the course cards are
@@ -156,7 +156,7 @@ def _section(skills, cards, root=""):
         rows.append(
             f'<details class="lc-el-item" name="lc-el-skills" data-skill="{e(s["key"])}">'
             f'<summary>{_icon(s["key"], "lc-el-icon")}<span class="lc-el-name">{e(s["name"])}</span>'
-            f'<span class="lc-el-count">{len(s["links"])} sites</span>{_icon("chevron", "lc-el-chev")}</summary>'
+            f'{_icon("chevron", "lc-el-chev")}</summary>'
             f'<ul class="lc-el-links">{items}</ul></details>')
     boxes = "".join(
         f'<a class="lc-el-card" href="{e(c["href"])}" target="_blank" rel="noopener">'
@@ -190,7 +190,6 @@ ELEARNING_CSS = (
     ".lc-el-icon{flex:none;width:40px;height:40px;padding:9px;border-radius:10px}"
     ".lc-el-item .lc-el-icon{background:#E8EEFB;color:#1A4DA2}"
     ".lc-el-name{flex:1;font-size:18px;font-weight:600}"
-    ".lc-el-count{font-size:13px;font-weight:500;color:#5A6785;white-space:nowrap}"
     ".lc-el-chev{flex:none;width:20px;height:20px;color:#5A6785;transition:transform .2s}"
     ".lc-el-item[open] .lc-el-chev{transform:rotate(180deg)}"
     ".lc-el ul.lc-el-links{padding:4px 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px}"
