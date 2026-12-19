@@ -5,11 +5,12 @@ once for computers and tablets and once for phones, as Elementor image boxes
 whose icon and name both link to the app on Google Play: the names show as
 underlined links and the developers in link blue. Here it becomes one section
 for every screen:
-  - the heading and a line saying a card opens the app on Google Play and
-    that iPhone users can look it up by name in the App Store
+  - the heading and a line saying a card opens the app's page and that
+    iPhone users can look it up by name in the App Store
   - each app is a white rounded card with its icon, name and developer. The
-    whole card is the link (same address as in WordPress, in a new tab), but
-    the text is plain: no underline, no link blue. A small arrow in the corner
+    whole card is the link (in a new tab): the address WordPress gives it, or
+    the one in LINKS for the British Council apps, but the text is plain: no
+    underline, no link blue. A small arrow in the corner
     shows the card opens something, and the card lifts when pointed at
   - three cards to a row on computers, two on tablets, one on phones
 The apps (icon, name, developer, link) are read from the computer version of
@@ -22,8 +23,25 @@ import re
 from elearning import ICONS, div_end
 
 HEADING = "Learning Apps"
-INTRO = ("Practise English on your phone with these apps. Click an app to open it on Google Play; "
+INTRO = ("Practise English on your phone with these apps. Click an app to open its page; "
          "on an iPhone, look it up by name in the App Store.")
+
+# Apps whose card opens another page than the one WordPress links, matched by
+# the app's name as WordPress shows it (case and spacing ignored). The British
+# Council's own pages for its apps; WordPress sends LearnEnglish Grammar to
+# Rosetta Stone.
+LINKS = {
+    "Johnny Grammar Word Challenge": "https://www.britishcouncil.org/english/learn-online/resources-apps",
+    "LearnEnglish Podcasts": "https://www.britishcouncil.org/english/business/apps/learnenglish-podcasts",
+    "LearnEnglish Grammar": "https://www.britishcouncil.or.th/english/adults/apps/grammar",
+}
+
+
+def _key(name):
+    return " ".join(name.split()).casefold()
+
+
+_LINKS = {_key(k): v for k, v in LINKS.items()}
 
 # the computer version's heading; the phone version's says "Learning APP"
 DESKTOP_H = re.compile(r'<h2 class="jltma-gradient-headline">\s*Learning APPS\s*</h2>')
@@ -129,8 +147,9 @@ def _section(apps):
         inside = (f'<img class="lc-apps-icon" src="{e(a["src"])}"{srcset} alt="" '
                   f'width="56" height="56" loading="lazy" decoding="async">'
                   f'<span class="lc-apps-text"><span class="lc-apps-name">{e(a["name"])}</span>{dev}</span>')
-        if a["href"]:
-            card = (f'<a class="lc-apps-card" href="{e(a["href"])}" target="_blank" rel="noopener">'
+        href = _LINKS.get(_key(a["name"]), a["href"])
+        if href:
+            card = (f'<a class="lc-apps-card" href="{e(href)}" target="_blank" rel="noopener">'
                     f'{inside}{ARROW}</a>')
         else:
             card = f'<div class="lc-apps-card">{inside}</div>'
