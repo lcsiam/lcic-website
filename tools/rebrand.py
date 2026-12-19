@@ -15,7 +15,9 @@ the pop-ups in REMOVED_POPUPS (AYS_POPUP), which are removed; the header
 search box, made solid white with rounded corners (style_search); the
 search and filters added to the Downloads page (add_downloads); the
 redesigned Links / Courses with Certificate section of the E-Learning page
-(rebuild_elearning, in tools/elearning.py); the redesigned Other Languages
+(rebuild_elearning, in tools/elearning.py); the E-Learning page's
+Learning Apps as plain cards with no links (rebuild_learnapps, in
+tools/learnapps.py); the redesigned Other Languages
 card of the Academic Courses page (rebuild_otherlang, in tools/otherlang.py);
 the Facebook, LINE and YouTube links' official icons (update_social_icons,
 in tools/social.py); the Proofreading page's documents as one list
@@ -35,6 +37,7 @@ import sys
 
 sys.dont_write_bytecode = True  # no tools/__pycache__ for the workflow's "git add -A" to commit
 from elearning import COURSE_LOGO_FILES, rebuild_elearning  # noqa: E402
+from learnapps import rebuild_learnapps  # noqa: E402
 from otherlang import rebuild_otherlang  # noqa: E402
 from social import SOCIAL_ICON_FILES, update_social_icons  # noqa: E402
 from prdocs import rebuild_prdocs  # noqa: E402
@@ -326,6 +329,7 @@ def fix_html(doc, root="", page_dir=None):
     doc = style_search(doc)
     doc = add_downloads(doc, root)
     doc = rebuild_elearning(doc, root)
+    doc = rebuild_learnapps(doc)
     doc = rebuild_otherlang(doc)
     doc = update_social_icons(doc, root)
     doc = rebuild_prdocs(doc, page_dir)
