@@ -16,7 +16,7 @@ search box, made solid white with rounded corners (style_search); the
 search and filters added to the Downloads page (add_downloads); the
 redesigned Links / Courses with Certificate section of the E-Learning page
 (rebuild_elearning, in tools/elearning.py); the E-Learning page's
-Learning Apps as plain cards with no links (rebuild_learnapps, in
+Learning Apps as clickable cards with plain text (rebuild_learnapps, in
 tools/learnapps.py); the redesigned Other Languages
 card of the Academic Courses page (rebuild_otherlang, in tools/otherlang.py);
 the Facebook, LINE and YouTube links' official icons (update_social_icons,

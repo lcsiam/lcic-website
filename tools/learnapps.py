@@ -1,28 +1,29 @@
-"""E-Learning page: the "Learning APPS" section, redesigned, with no links.
+"""E-Learning page: the "Learning APPS" section, redesigned as clickable cards.
 
 Used by rebrand.py (rebuild_learnapps). WordPress draws this section twice,
 once for computers and tablets and once for phones, as Elementor image boxes
-whose icon and name both link to Google Play: the names show as underlined
-links and the developers in link blue, and several links are wrong (ELSA
-Speak and English Listening and Speaking go to the same app; LearnEnglish
-Grammar goes to Rosetta Stone). Here it becomes one section for every screen:
-  - the heading and a line telling students to look the apps up by name in
-    the App Store or Google Play, so iPhone users are not sent to Google Play
-  - each app is a white rounded card with its icon, name and developer as
-    plain text: nothing in it is a link or looks like one
+whose icon and name both link to the app on Google Play: the names show as
+underlined links and the developers in link blue. Here it becomes one section
+for every screen:
+  - the heading and a line saying a card opens the app on Google Play and
+    that iPhone users can look it up by name in the App Store
+  - each app is a white rounded card with its icon, name and developer. The
+    whole card is the link (same address as in WordPress, in a new tab), but
+    the text is plain: no underline, no link blue. A small arrow in the corner
+    shows the card opens something, and the card lifts when pointed at
   - three cards to a row on computers, two on tablets, one on phones
-The apps (icon, name, developer) are read from the computer version of the
-section WordPress serves, so apps added or changed there still come through;
-only the look is replaced. The phone version is taken out.
+The apps (icon, name, developer, link) are read from the computer version of
+the section WordPress serves, so apps added or changed there still come
+through; only the look is replaced. The phone version is taken out.
 """
 import html
 import re
 
-from elearning import div_end
+from elearning import ICONS, div_end
 
 HEADING = "Learning Apps"
-INTRO = ("Practise English on your phone with these apps. "
-         "Look them up by name in the App Store or Google Play.")
+INTRO = ("Practise English on your phone with these apps. Click an app to open it on Google Play; "
+         "on an iPhone, look it up by name in the App Store.")
 
 # the computer version's heading; the phone version's says "Learning APP"
 DESKTOP_H = re.compile(r'<h2 class="jltma-gradient-headline">\s*Learning APPS\s*</h2>')
@@ -30,6 +31,9 @@ PHONE_H = re.compile(r'<h2 class="jltma-gradient-headline">\s*Learning APPS?\s*<
 PHONE_BLOCK = re.compile(
     r'\s*<div class="elementor-element [^"]*\belementor-hidden-desktop elementor-hidden-tablet\b[^"]*"')
 BOX = re.compile(r'<div class="elementor-image-box-wrapper">(.*?)</div></div>', re.S)
+ARROW = ('<svg class="lc-apps-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+         'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+         f'{ICONS["arrow"]}</svg>')
 
 
 def _text(s):
@@ -41,17 +45,25 @@ def _attr(tag, name):
     return html.unescape(m.group(1)) if m else ""
 
 
+def _app(src_tag, name, dev, href):
+    return {"src": _attr(src_tag, "src"), "srcset": _attr(src_tag, "srcset"),
+            "name": _text(name), "dev": _text(dev) if dev else "",
+            "href": html.unescape(href) if href else ""}
+
+
 def _apps(body):
-    """Each image box's icon (src, srcset), name and developer."""
+    """Each image box's icon (src, srcset), name, developer and link."""
     apps = []
     for m in BOX.finditer(body):
         box = m.group(1)
         img = re.search(r"<img\b[^>]*>", box)
         name = re.search(r'<h5 class="elementor-image-box-title">(.*?)</h5>', box, re.S)
         dev = re.search(r'<p class="elementor-image-box-description">(.*?)</p>', box, re.S)
+        # the name's link, else the icon's
+        href = (re.search(r'<a\s[^>]*?href="([^"]+)"', name.group(1)) if name else None) or \
+            re.search(r'<a\s[^>]*?href="([^"]+)"', box)
         if img and name and _text(name.group(1)):
-            apps.append({"src": _attr(img.group(0), "src"), "srcset": _attr(img.group(0), "srcset"),
-                         "name": _text(name.group(1)), "dev": _text(dev.group(1)) if dev else ""})
+            apps.append(_app(img.group(0), name.group(1), dev and dev.group(1), href and href.group(1)))
     return apps
 
 
@@ -100,9 +112,9 @@ def _parse_rebuilt(doc):
         img = re.search(r"<img\b[^>]*>", it)
         name = re.search(r'<span class="lc-apps-name">(.*?)</span>', it, re.S)
         dev = re.search(r'<span class="lc-apps-dev">(.*?)</span>', it, re.S)
+        href = re.search(r'<a class="lc-apps-card" href="([^"]+)"', it)
         if img and name:
-            apps.append({"src": _attr(img.group(0), "src"), "srcset": _attr(img.group(0), "srcset"),
-                         "name": _text(name.group(1)), "dev": _text(dev.group(1)) if dev else ""})
+            apps.append(_app(img.group(0), name.group(1), dev and dev.group(1), href and href.group(1)))
     if not apps:
         return None
     return start, end, apps
@@ -114,10 +126,15 @@ def _section(apps):
     for a in apps:
         srcset = f' srcset="{e(a["srcset"])}" sizes="56px"' if a["srcset"] else ""
         dev = f'<span class="lc-apps-dev">{e(a["dev"])}</span>' if a["dev"] else ""
-        items.append(
-            f'<li class="lc-apps-item"><img class="lc-apps-icon" src="{e(a["src"])}"{srcset} alt="" '
-            f'width="56" height="56" loading="lazy" decoding="async">'
-            f'<span class="lc-apps-text"><span class="lc-apps-name">{e(a["name"])}</span>{dev}</span></li>')
+        inside = (f'<img class="lc-apps-icon" src="{e(a["src"])}"{srcset} alt="" '
+                  f'width="56" height="56" loading="lazy" decoding="async">'
+                  f'<span class="lc-apps-text"><span class="lc-apps-name">{e(a["name"])}</span>{dev}</span>')
+        if a["href"]:
+            card = (f'<a class="lc-apps-card" href="{e(a["href"])}" target="_blank" rel="noopener">'
+                    f'{inside}{ARROW}</a>')
+        else:
+            card = f'<div class="lc-apps-card">{inside}</div>'
+        items.append(f'<li class="lc-apps-item">{card}</li>')
     return ('<div class="lc-apps">'
             f'<h2 class="lc-apps-h">{e(HEADING)}</h2><p class="lc-apps-intro">{e(INTRO)}</p>'
             f'<ul class="lc-apps-grid">{"".join(items)}</ul></div>')
@@ -135,13 +152,25 @@ APPS_CSS = (
     "text-align:center;color:#5A6785}"
     ".lc-apps ul.lc-apps-grid{margin:0!important;padding:0;list-style:none;display:grid;"
     "grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}"
-    ".lc-apps li.lc-apps-item{margin:0!important;display:flex;align-items:center;gap:16px;padding:16px 18px;"
-    "background:#fff;border:1px solid #E6EAF2;border-radius:14px;box-shadow:0 1px 3px rgba(11,31,77,.06)}"
+    # the card fills its grid cell, so the cards in a row are the same height
+    ".lc-apps li.lc-apps-item{margin:0!important;display:flex}"
+    ".lc-apps .lc-apps-card{flex:1;position:relative;display:flex;align-items:center;gap:16px;"
+    "padding:16px 40px 16px 18px;background:#fff;border:1px solid #E6EAF2;border-radius:14px;"
+    "box-shadow:0 1px 3px rgba(11,31,77,.06);color:#0B1F4D;text-decoration:none!important;"
+    "transition:transform .2s,box-shadow .2s,border-color .2s}"
+    ".lc-apps a.lc-apps-card:hover,.lc-apps a.lc-apps-card:focus-visible{transform:translateY(-3px);"
+    "border-color:#C9D6EE;box-shadow:0 10px 24px rgba(11,31,77,.14)}"
+    ".lc-apps a.lc-apps-card:focus-visible{outline:3px solid #1A4DA2;outline-offset:2px}"
     ".lc-apps .lc-apps-icon{flex:none;display:block;width:56px!important;height:56px!important;max-width:none;"
     "margin:0;border:0;border-radius:12px!important;object-fit:cover;box-shadow:0 0 0 1px rgba(11,31,77,.08)}"
     ".lc-apps-text{min-width:0;display:flex;flex-direction:column;gap:4px}"
-    ".lc-apps-name{font-size:16px;font-weight:600;line-height:1.3;color:#0B1F4D;overflow-wrap:anywhere}"
-    ".lc-apps-dev{font-size:14px;line-height:1.3;color:#5A6785}"
+    # the theme colours and underlines links; the text here stays plain
+    ".lc-apps .lc-apps-name{font-size:16px;font-weight:600;line-height:1.3;color:#0B1F4D;"
+    "overflow-wrap:anywhere;text-decoration:none}"
+    ".lc-apps .lc-apps-dev{font-size:14px;line-height:1.3;color:#5A6785;text-decoration:none}"
+    ".lc-apps-go{position:absolute;top:12px;right:12px;width:16px;height:16px;color:#A3ADC2;"
+    "transition:color .2s}"
+    ".lc-apps a.lc-apps-card:hover .lc-apps-go,.lc-apps a.lc-apps-card:focus-visible .lc-apps-go{color:#1A4DA2}"
     "@media (max-width:1024px){.lc-apps ul.lc-apps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}"
     "@media (max-width:767px){"
     # WordPress gives the section 5rem above and below
@@ -149,7 +178,7 @@ APPS_CSS = (
     ".lc-apps{padding:0 16px}.lc-apps .lc-apps-h{font-size:32px}"
     ".lc-apps .lc-apps-intro{margin-bottom:24px;font-size:15px}"
     ".lc-apps ul.lc-apps-grid{grid-template-columns:1fr;gap:10px}"
-    ".lc-apps li.lc-apps-item{gap:14px;padding:12px 14px}"
+    ".lc-apps .lc-apps-card{gap:14px;padding:12px 36px 12px 14px}"
     ".lc-apps .lc-apps-icon{width:48px!important;height:48px!important;border-radius:11px!important}}"
     "</style>")
 OLD_APPS_CSS = re.compile(r'<style id="lcsiam-learnapps-css">.*?</style>', re.S)
