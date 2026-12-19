@@ -1,7 +1,15 @@
 ---
-# cPanel > Git Version Control > Manage > Pull or Deploy > "Deploy HEAD Commit"
-# copies the static site into the lcsiam.com folder (host files there are kept).
+# cPanel > Git Version Control > Manage > Pull or Deploy:
+#   1. "Update from Remote"  pulls the newest commit from GitHub
+#   2. "Deploy HEAD Commit"  copies the site into the lcsiam.com folder
+#
+# The server has no rsync, so the old task fell back to "cp -R", which copied
+# the whole 485 MB site on every deploy; with the account's 1 MB/s disk limit
+# that took about 8 minutes. "cp -u" copies only files that are new or newer
+# than the copy already in lcsiam.com (Update from Remote gives every changed
+# file a new date), so a deploy takes seconds. Files in the lcsiam.com folder
+# that are not in the repo are kept. The repo's own tooling is not copied.
 deployment:
   tasks:
     - export DEPLOYPATH=/home/zcgwpszw/public_html/lcsiam.com/
-    - /bin/rsync -a --exclude=.git --exclude=.github --exclude=tools --exclude=.cpanel.yml --exclude=README.md --exclude=mirror-report.txt ./ $DEPLOYPATH || /bin/cp -R ./* $DEPLOYPATH
+    - /bin/find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name tools ! -name .cpanel.yml ! -name .nojekyll ! -name README.md ! -name mirror-report.txt -exec /bin/cp -R -u --preserve=timestamps -t $DEPLOYPATH {} +
