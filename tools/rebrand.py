@@ -210,6 +210,15 @@ CONTACT = [
     (re.compile(r"\bRoom\s+2-302\b", re.I), "Room 19-1205"),
 ]
 
+# Mistakes in the WordPress text, put right on every copy until they are fixed
+# in WordPress. Each entry: (pattern, replacement).
+_Q = r'(?:"|&quot;|&#822[01];|[“”])'
+CORRECTIONS = [
+    # Downloads: the policy cancels an "I" grade straight to "F" (its PDF is
+    # "...Cancellation-of-I-grade-to-derectly-F..."); WordPress says "I" twice.
+    (re.compile(r"(Cancellation\s+of\s+%sI%s\s+grade\s+to\s+directly\s+%s)I(%s)" % (_Q, _Q, _Q, _Q)), r"\1F\2"),
+]
+
 # Longest phrases first. Each entry: (pattern, replacement).
 PHRASES = [
     (re.compile(r"\bLanguage\s+Cent(?:er|re)\s+and\s+International\s+College\b", re.I), "Language Center"),
@@ -316,7 +325,7 @@ def fix_html(doc, root="", page_dir=None):
     doc = rebuild_prdocs(doc, page_dir)
     doc = rebuild_journal(doc, root, page_dir)
     doc = rebuild_contact(doc, root)
-    for pat, rep in CONTACT:
+    for pat, rep in CONTACT + CORRECTIONS:
         doc = pat.sub(rep, doc)
     doc = JSONLD.sub(fix_jsonld, doc)
     parts = TOKENS.split(doc)
