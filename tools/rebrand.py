@@ -13,9 +13,10 @@ replaced everywhere in a page, mailto: links included; the header logo
 the LingoCorner logo added to the menu after FAQ (add_lingocorner);
 the pop-ups in REMOVED_POPUPS (AYS_POPUP), which are removed; the header
 search box, made solid white with rounded corners (style_search); the
-search and filters added to the Downloads page (add_downloads); and the
+search and filters added to the Downloads page (add_downloads); the
 redesigned Links / Courses with Certificate section of the E-Learning page
-(rebuild_elearning, in tools/elearning.py).
+(rebuild_elearning, in tools/elearning.py); and the redesigned Other Languages
+card of the Academic Courses page (rebuild_otherlang, in tools/otherlang.py).
 """
 import json
 import os
@@ -25,6 +26,7 @@ import sys
 
 sys.dont_write_bytecode = True  # no tools/__pycache__ for the workflow's "git add -A" to commit
 from elearning import COURSE_LOGO_FILES, rebuild_elearning  # noqa: E402
+from otherlang import rebuild_otherlang  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "site"
 
@@ -300,6 +302,7 @@ def fix_html(doc, root=""):
     doc = style_search(doc)
     doc = add_downloads(doc, root)
     doc = rebuild_elearning(doc, root)
+    doc = rebuild_otherlang(doc)
     for pat, rep in CONTACT:
         doc = pat.sub(rep, doc)
     doc = JSONLD.sub(fix_jsonld, doc)
