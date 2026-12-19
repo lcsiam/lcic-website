@@ -9,6 +9,11 @@ phones' home screens, kept in tools/assets and copied into the site by
 rebrand.py. The icon fills the same box the old circle used, so nothing
 moves, and the link's screen-reader label is corrected to the site's name.
 Only the widgets named in SOCIAL_WIDGETS are changed.
+
+A top-bar icon set whose icons link nowhere (the Apply page's header has a
+Facebook icon and a speech bubble with no addresses) is first given the main
+header's three links, HEADER_LINKS, so it shows the same Facebook, LINE and
+YouTube icons as every other page.
 """
 import re
 
@@ -20,6 +25,12 @@ SOCIAL_ICONS = {
     "youtube.com": ("social-youtube.webp", "YouTube"),
 }
 SOCIAL_ICON_FILES = tuple(f for f, _ in SOCIAL_ICONS.values())
+# the main header's links, in its order: (Elementor icon name, address)
+HEADER_LINKS = (
+    ("facebook", "https://www.facebook.com/LCIC.SiamU"),
+    ("line", "https://liff.line.me/1645278921-kWRPP32q/?accountId=342nviwr"),
+    ("youtube", "https://www.youtube.com/@LCICSiamU"),
+)
 # Elementor widget types whose links are changed: the header's top bar
 # ("social-icons") and the footer ("elementskit-social-media")
 SOCIAL_WIDGETS = ("social-icons", "elementskit-social-media")
@@ -65,6 +76,23 @@ def _link(m, root):
     return f"<a {attrs}>{new_inner}</a>"
 
 
+ITEMS = re.compile(r'(<div class="elementor-social-icons-wrapper elementor-grid" role="list">)(.*?)(</div>)', re.S)
+NO_HREF = re.compile(r"<a\s(?![^>]*\bhref=)[^>]*>")
+
+
+def _fill_links(block):
+    """A social-icons widget whose links have no addresses gets HEADER_LINKS."""
+    if "elementor-widget-social-icons" not in block[:400] or not NO_HREF.search(block):
+        return block
+    # the spaces between the icons matter: Elementor spaces them with word-spacing
+    items = "\n".join(
+        f'<span class="elementor-grid-item" role="listitem"><a class="elementor-icon elementor-social-icon '
+        f'elementor-social-icon-{icon} elementor-animation-shrink" href="{href}" target="_blank">'
+        f'<span class="elementor-screen-only">{icon}</span><i aria-hidden="true"></i></a></span>'
+        for icon, href in HEADER_LINKS)
+    return ITEMS.sub(lambda m: m.group(1) + "\n" + items + "\n" + m.group(3), block, count=1)
+
+
 def update_social_icons(doc, root=""):
     """root: the way from this page up to the site's top folder, e.g. "../"."""
     from elearning import div_end
@@ -78,7 +106,7 @@ def update_social_icons(doc, root=""):
         if end is None:
             break
         block = doc[m.start():end]
-        new = LINK.sub(lambda l: _link(l, root), block)
+        new = LINK.sub(lambda l: _link(l, root), _fill_links(block))
         if new != block:
             doc = doc[:m.start()] + new + doc[end:]
             changed = True
