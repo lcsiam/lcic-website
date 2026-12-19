@@ -8,8 +8,8 @@ background:
   - each skill is a white rounded row (line icon, name, number of sites,
     chevron) that opens to show its sites as a two-column list (one column on
     phones); one skill is open at a time (<details name=...>, no script needed)
-  - the course sites are white rounded cards with the site's address and a
-    "Visit website" link
+  - the course sites are white rounded cards with the site's own icon (see
+    COURSE_LOGOS), its name and address and a "Visit website" link
 All links open in a new tab. The skills, their sites and the course cards are
 read from the page WordPress serves, so links added or changed there still
 come through; only the look is replaced. The one-line intros some skills had
@@ -61,6 +61,20 @@ ICONS = {
 }
 
 
+# Each course site's own square icon, matched by the card's web address. Copies
+# (80px WebP, made from the icon each site serves for phones' home screens or
+# browser tabs) are kept in tools/assets and copied into the site by rebrand.py.
+# A course whose address is not listed gets the "award" line icon instead.
+LOGO_DIR = "wp-content/uploads/lcsiam"
+COURSE_LOGOS = {
+    "coursera.org": "course-coursera.webp",
+    "open.edu": "course-openuniversity.webp",
+    "edx.org": "course-edx.webp",
+    "khanacademy.org": "course-khanacademy.webp",
+}
+COURSE_LOGO_FILES = tuple(COURSE_LOGOS.values())
+
+
 def _icon(name, cls):
     return (f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
             f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
@@ -100,11 +114,39 @@ def _parse(doc):
     return start, end - len("</div>"), skills, cards
 
 
+def _parse_rebuilt(doc):
+    """The same, from a page this module already rebuilt (its <div class="lc-el">)."""
+    start = doc.find('<div class="lc-el">')
+    end = div_end(doc, start) if start >= 0 else None
+    if end is None:
+        return None
+    body = doc[start:end]
+    skills = []
+    for it in re.findall(r'<details class="lc-el-item"[^>]*>.*?</details>', body, re.S):
+        key = re.search(r'data-skill="([^"]*)"', it)
+        name = _text(re.search(r'<span class="lc-el-name">(.*?)</span>', it, re.S).group(1))
+        skills.append({"key": key.group(1) if key else name.lower(), "name": name,
+                       "links": _links(it[it.find('<ul class="lc-el-links">'):])})
+    cards = [{"name": _text(n), "href": html.unescape(h)} for h, n in re.findall(
+        r'<a class="lc-el-card" href="([^"]+)"[^>]*>.*?<span class="lc-el-card-name">(.*?)</span>', body, re.S)]
+    if not skills or not cards:
+        return None
+    return start, end, skills, cards
+
+
 def _site(href):
     return re.sub(r"^www\.", "", re.sub(r"^https?://([^/]+).*$", r"\1", href))
 
 
-def _section(skills, cards):
+def _course_logo(href, root):
+    site = _site(href)
+    for domain, file in COURSE_LOGOS.items():
+        if site == domain or site.endswith("." + domain):
+            return f'<img class="lc-el-logo" src="{root}{LOGO_DIR}/{file}" alt="" width="80" height="80" loading="lazy">'
+    return _icon("award", "lc-el-icon")
+
+
+def _section(skills, cards, root=""):
     e = html.escape
     rows = []
     for s in skills:
@@ -112,13 +154,13 @@ def _section(skills, cards):
             f'<li><a href="{e(h)}" target="_blank" rel="noopener"><span>{e(t)}</span>{_icon("arrow", "lc-el-arrow")}</a></li>'
             for t, h in s["links"])
         rows.append(
-            f'<details class="lc-el-item" name="lc-el-skills">'
+            f'<details class="lc-el-item" name="lc-el-skills" data-skill="{e(s["key"])}">'
             f'<summary>{_icon(s["key"], "lc-el-icon")}<span class="lc-el-name">{e(s["name"])}</span>'
             f'<span class="lc-el-count">{len(s["links"])} sites</span>{_icon("chevron", "lc-el-chev")}</summary>'
             f'<ul class="lc-el-links">{items}</ul></details>')
     boxes = "".join(
         f'<a class="lc-el-card" href="{e(c["href"])}" target="_blank" rel="noopener">'
-        f'{_icon("award", "lc-el-icon")}<span class="lc-el-card-name">{e(c["name"])}</span>'
+        f'{_course_logo(c["href"], root)}<span class="lc-el-card-name">{e(c["name"])}</span>'
         f'<span class="lc-el-card-site">{e(_site(c["href"]))}</span>'
         f'<span class="lc-el-card-go">Visit website {_icon("arrow", "lc-el-arrow")}</span></a>'
         for c in cards)
@@ -163,6 +205,8 @@ ELEARNING_CSS = (
     "text-decoration:none!important;transition:transform .2s,box-shadow .2s}"
     ".lc-el-card:hover,.lc-el-card:focus-visible{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.3)}"
     ".lc-el-card .lc-el-icon{margin-bottom:6px;background:#FFF4D6;color:#B7791F}"
+    ".lc-el .lc-el-logo{flex:none;display:block;width:44px!important;height:44px!important;max-width:none;"
+    "margin:0 0 6px;border:0;border-radius:10px;object-fit:contain}"
     ".lc-el-card-name{font-size:21px;font-weight:700;line-height:1.2}"
     ".lc-el-card-site{font-size:14px;color:#5A6785}"
     ".lc-el-card-go{margin-top:auto;padding-top:12px;display:inline-flex;align-items:center;gap:6px;"
@@ -175,13 +219,16 @@ ELEARNING_CSS = (
 OLD_ELEARNING_CSS = re.compile(r'<style id="lcsiam-elearning-css">.*?</style>', re.S)
 
 
-def rebuild_elearning(doc):
-    if 'id="lcsiam-elearning-css"' in doc:
-        # already rebuilt (a page from an earlier run): only bring the CSS up to date
-        return OLD_ELEARNING_CSS.sub(lambda m: ELEARNING_CSS, doc)
-    found = _parse(doc)
+def rebuild_elearning(doc, root=""):
+    """root: the way from this page up to the site's top folder, e.g. "../"."""
+    rebuilt = 'id="lcsiam-elearning-css"' in doc
+    found = _parse_rebuilt(doc) if rebuilt else _parse(doc)
     if not found:
         return doc
     start, end, skills, cards = found
-    doc = doc[:start] + _section(skills, cards) + doc[end:]
+    if rebuilt:
+        # a page from an earlier run: redraw the section and bring the CSS up to date
+        doc = doc[:start] + _section(skills, cards, root) + doc[end:]
+        return OLD_ELEARNING_CSS.sub(lambda m: ELEARNING_CSS, doc)
+    doc = doc[:start] + _section(skills, cards, root) + doc[end:]
     return re.sub(r"</head\s*>", lambda m: ELEARNING_CSS + m.group(0), doc, count=1, flags=re.I)

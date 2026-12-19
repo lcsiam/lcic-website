@@ -24,7 +24,7 @@ import shutil
 import sys
 
 sys.dont_write_bytecode = True  # no tools/__pycache__ for the workflow's "git add -A" to commit
-from elearning import rebuild_elearning  # noqa: E402
+from elearning import COURSE_LOGO_FILES, rebuild_elearning  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "site"
 
@@ -299,7 +299,7 @@ def fix_html(doc, root=""):
     doc = add_lingocorner(doc, root)
     doc = style_search(doc)
     doc = add_downloads(doc, root)
-    doc = rebuild_elearning(doc)
+    doc = rebuild_elearning(doc, root)
     for pat, rep in CONTACT:
         doc = pat.sub(rep, doc)
     doc = JSONLD.sub(fix_jsonld, doc)
@@ -322,7 +322,7 @@ def fix_html(doc, root=""):
 def main():
     dest = os.path.join(OUT, *LOGO_DIR.split("/"))
     os.makedirs(dest, exist_ok=True)
-    for name in LOGO_FILES + LINGO_FILES + DOWNLOADS_FILES:
+    for name in LOGO_FILES + LINGO_FILES + DOWNLOADS_FILES + COURSE_LOGO_FILES:
         shutil.copyfile(os.path.join(ASSETS, name), os.path.join(dest, name))
     changed = 0
     for root, _, files in os.walk(OUT):
