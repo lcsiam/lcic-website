@@ -5,7 +5,7 @@ justified paragraph, "Click apply to enroll in the course." and a contact
 line next to a plain photo. It is rebuilt as two columns (one above the
 other on tablets and phones):
   - left: a short red bar, the title, the description's first sentence in
-    larger type and the rest below it (left-aligned, not justified), then a
+    larger type and the rest below it (justified, so both edges line up), then a
     red "Apply now" button and an email button, and under them the page's
     own "Click apply..." and contact sentences in small grey type
   - right: the photo with rounded corners and a soft shadow, on an offset
@@ -41,7 +41,7 @@ INDSTUDY_CSS = (
     ".lc-is-bar{display:block;width:56px;height:5px;border-radius:3px;background:#E11D2E;margin:0 0 22px}"
     ".lc-is .lc-is-h{margin:0 0 18px!important;padding:0!important;font-family:Arial,sans-serif!important;font-size:52px!important;"
     "font-weight:700!important;line-height:1.1!important;color:#0B1F4D!important;letter-spacing:-.5px;text-transform:none!important}"
-    ".lc-is-text p{margin:0 0 16px!important;font-size:17.5px;line-height:1.75;color:#475569;text-align:left!important}"
+    ".lc-is-text p{margin:0 0 16px!important;font-size:17.5px;line-height:1.75;color:#475569;text-align:justify!important;text-justify:inter-word}"
     ".lc-is-text p.lc-is-lead{font-size:20px;line-height:1.6;color:#1E293B}"
     ".lc-is-actions{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 12px}"
     ".lc-is-btn,.lc-is-btn2{display:inline-flex;align-items:center;gap:10px;border-radius:999px;font-size:16px;"
