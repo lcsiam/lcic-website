@@ -19,8 +19,9 @@ redesigned Links / Courses with Certificate section of the E-Learning page
 card of the Academic Courses page (rebuild_otherlang, in tools/otherlang.py);
 the Facebook, LINE and YouTube links' official icons (update_social_icons,
 in tools/social.py); the Proofreading page's documents as one list
-(rebuild_prdocs, in tools/prdocs.py); and the Student Journal stories as
-photo cards (rebuild_journal, in tools/journal.py).
+(rebuild_prdocs, in tools/prdocs.py); the Student Journal stories as
+photo cards (rebuild_journal, in tools/journal.py); and the redesigned
+Contact Us section (rebuild_contact, in tools/contact.py).
 """
 import json
 import os
@@ -34,6 +35,7 @@ from otherlang import rebuild_otherlang  # noqa: E402
 from social import SOCIAL_ICON_FILES, update_social_icons  # noqa: E402
 from prdocs import rebuild_prdocs  # noqa: E402
 from journal import rebuild_journal  # noqa: E402
+from contact import rebuild_contact  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "site"
 
@@ -313,6 +315,7 @@ def fix_html(doc, root="", page_dir=None):
     doc = update_social_icons(doc, root)
     doc = rebuild_prdocs(doc, page_dir)
     doc = rebuild_journal(doc, root, page_dir)
+    doc = rebuild_contact(doc, root)
     for pat, rep in CONTACT:
         doc = pat.sub(rep, doc)
     doc = JSONLD.sub(fix_jsonld, doc)
