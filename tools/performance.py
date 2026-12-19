@@ -1,7 +1,8 @@
 """Student Performance page: cleaner cards, rounded tab switch, matching numbers.
 
-Used by rebrand.py (style_performance), on the Student Performance page only
-(the home page has similar rings and is left alone). The page shows, per year, a card for
+Used by rebrand.py (style_performance), on the Student Performance page and
+on the home page's Student Performance section (same widgets, so it gets the
+same look). The page shows, per year, a card for
 each course with a ring chart (an Xpro pie chart) and two rows, "Achieved ...
 or Higher" and "Actively Progressing", and the 2025 cards sit in an Elementor
 nested-tabs widget (International / Thai). The page keeps its own widgets,
@@ -79,8 +80,9 @@ def _ring_value(doc, widget_start):
 
 
 def style_performance(doc):
-    # only the Student Performance page; the home page has rings like these too
-    if PIE not in doc or not PAGE_TITLE.search(doc):
+    # the Student Performance page, and any page with its rings under a
+    # "Student Performance <year>" heading (the home page)
+    if PIE not in doc or not (PAGE_TITLE.search(doc) or YEAR.search(doc)):
         return doc
     marks, fixes = [], []
     for m in re.finditer(re.escape(PIE), doc):
