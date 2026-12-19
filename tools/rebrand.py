@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebrand the static copy: LCIC -> LCSIAM, and drop "International College".
+"""Rebrand the static copy: LCIC and ICOSIAM -> LCSIAM, and drop "International College".
 
 Run by .github/workflows/mirror.yml after the download:  python tools/rebrand.py site
 
@@ -113,6 +113,10 @@ KEEP = re.compile(
     re.I)
 # LCIC as a word, but not inside a link, path, file name or email address.
 LCIC = re.compile(r"(?<![/@.\w\\-])(lcic)(?![@\w]|\.[a-z0-9]|-[\w-]*\.[a-z]{2,4}\b)", re.I)
+# ICOSIAM, the old short name ("first academic year at ICOSIAM" on Rules and
+# Regulations), also becomes LCSIAM. Same guards as LCIC, so the
+# lcic.icosiam.com links stay as they are.
+ICOSIAM = re.compile(r"(?<![/@.\w\\-])(icosiam)(?![@\w]|\.[a-z0-9]|-[\w-]*\.[a-z]{2,4}\b)", re.I)
 
 
 def lcsiam(m):
@@ -135,6 +139,7 @@ def fix_text(s):
     for pat, rep in PHRASES:
         s = pat.sub(rep, s)
     s = LCIC.sub(lcsiam, s)
+    s = ICOSIAM.sub(lcsiam, s)
     s = re.sub("\x00(\\d+)\x00", lambda m: kept[int(m.group(1))], s)
     if s != old:
         # tidy spaces left behind, but keep line breaks and indentation
