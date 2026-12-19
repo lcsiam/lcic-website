@@ -10,7 +10,7 @@ email addresses, CSS classes and scripts are left alone so nothing breaks.
 The exceptions are CONTACT below: LCSIAM's own email and room, which are
 replaced everywhere in a page, mailto: links included; the header logo
 (OLD_LOGO), which is swapped for the Language Center logo kept in tools/assets;
-and the blue LingoCorner button added to the menu after FAQ (add_lingocorner).
+and the LingoCorner logo added to the menu after FAQ (add_lingocorner).
 """
 import json
 import os
@@ -39,32 +39,50 @@ def new_logo(m):
             f'srcset="{p}language-center-logo-375w.png 375w, {p}language-center-logo.png 750w">')
 
 
-# LingoCorner button, added to the menu right after FAQ: in the desktop menu bar
-# and in the phone menu. It is drawn like the red APPLY button (same pill, size,
-# text and shadow) in LingoCorner's own blue, #1D6AE5 (#1554C4 for the border
-# and on hover). The menu has no room to spare, so on desktop LINGO_CSS lets the
-# menu use its whole header column (Elementor caps it at 89.74%) and narrows the
-# gaps between items; that keeps the bar on one line down to 1280px wide. Pages
-# and blog posts use different header templates, so the CSS finds the menu
-# widget by what it contains rather than by its Elementor id.
+# LingoCorner logo, added to the menu right after FAQ: in the desktop menu bar
+# and in the phone menu. It is LingoCorner's own header logo: the penguin icon
+# with the "LingoCorner" wordmark beside it (Lingo navy #0B2D6B, Corner blue
+# #1D6AE5), at the same proportions as on lingocorner.lcsiam.com. Both images are
+# kept in tools/assets and copied into the site by main():
+#   lingocorner-icon-96.webp   lingocorner.lcsiam.com/images/brand/icon-192.png at 96px
+#   lingocorner-wordmark.svg   the site's wordmark (Mitr 600, textLength 610) as
+#                              outlines, so lcsiam.com does not need the Mitr font
+# The menu has no room to spare, so on desktop LINGO_CSS lets the menu use its
+# whole header column (Elementor caps it at 89.74%) and narrows the gaps between
+# items. Pages and blog posts use different header templates, so the CSS finds the
+# menu widget by what it contains rather than by its Elementor id.
 # Matched by its text, not its link: on the FAQ page itself the link is "./".
 FAQ_ITEM = re.compile(
     r"""<li\b[^>]*>\s*<a\b(?=[^>]*\bclass\s*=\s*["']hfe-menu-item["'])[^>]*>\s*FAQ\s*</a>\s*</li>""")
-LINGO_ITEM = ('<li class="menu-item lcsiam-lingo-item"><a class="lcsiam-lingo-btn" '
-              'href="https://lingocorner.lcsiam.com" target="_blank" rel="noopener">'
-              '<span>LingoCorner</span></a></li>')
+LINGO_FILES = ("lingocorner-icon-96.webp", "lingocorner-wordmark.svg")
+# The blue LingoCorner button and its CSS from before the logo, swapped out on
+# pages that still have them.
+OLD_LINGO_ITEM = re.compile(r'<li class="menu-item lcsiam-lingo-item">.*?</li>', re.S)
+OLD_LINGO_CSS = re.compile(r'<style id="lcsiam-lingo-css">.*?</style>', re.S)
+
+
+def lingo_item(root):
+    p = root + LOGO_DIR + "/"
+    return ('<li class="menu-item lcsiam-lingo-item"><a class="lcsiam-lingo-logo" '
+            'href="https://lingocorner.lcsiam.com" target="_blank" rel="noopener" title="LingoCorner">'
+            f'<img class="lcsiam-lingo-icon" src="{p}lingocorner-icon-96.webp" alt="" width="96" height="96">'
+            f'<img class="lcsiam-lingo-word" src="{p}lingocorner-wordmark.svg" alt="LingoCorner" '
+            'width="610" height="91"></a></li>')
+
+
 LINGO_MENU_LINK = (".hfe-nav-menu__layout-horizontal .hfe-nav-menu>li>a.hfe-menu-item,"
                    ".hfe-nav-menu__layout-horizontal .hfe-nav-menu>li>.hfe-has-submenu-container>a.hfe-menu-item")
 LINGO_CSS = (
     '<style id="lcsiam-lingo-css">'
     ".lcsiam-lingo-item{display:flex;align-items:center}"
-    ".lcsiam-lingo-btn{display:inline-flex;align-items:center;padding:7.5px 15px;"
-    "font-family:Roboto,sans-serif;font-size:15px;font-weight:700;line-height:24px;"
-    "color:#fff!important;background-color:#1D6AE5;border:3px solid #1554C4;border-radius:20px;"
-    "box-shadow:0 0 10px 0 rgba(88,88,88,.75);text-decoration:none!important;white-space:nowrap;"
-    "transition:.2s linear}"
-    ".lcsiam-lingo-btn span{text-shadow:0 0 10px #9F9B9B}"
-    ".lcsiam-lingo-btn:hover,.lcsiam-lingo-btn:focus{background-color:#1554C4;color:#fff!important}"
+    # the logo is 32px tall; the wordmark is 58% of that, as on lingocorner.lcsiam.com
+    ".lcsiam-lingo-logo{display:inline-flex;align-items:center;gap:6px;height:32px;"
+    "text-decoration:none!important;white-space:nowrap;transition:opacity .2s linear}"
+    ".lcsiam-lingo-logo:hover,.lcsiam-lingo-logo:focus{opacity:.8}"
+    ".lcsiam-lingo-logo img{display:block;max-width:none;margin:0;border:0}"
+    ".lcsiam-lingo-icon{height:100%!important;width:auto!important;border-radius:24%!important;"
+    "box-shadow:0 2px 6px -2px rgba(11,45,107,.45)}"
+    ".lcsiam-lingo-word{height:58%!important;width:auto!important;border-radius:0!important}"
     ".hfe-nav-menu__layout-horizontal .lcsiam-lingo-item{margin-left:8px}"
     ".hfe-nav-menu__layout-vertical .lcsiam-lingo-item{justify-content:center}"
     # on tablets and phones the menus fold into a dropdown list (.hfe-dropdown, set by its script)
@@ -74,16 +92,19 @@ LINGO_CSS = (
     ".elementor-widget-navigation-menu:has(.hfe-nav-menu__layout-horizontal .lcsiam-lingo-item)"
     "{--container-widget-width:100%!important;width:100%!important;"
     "max-width:100%!important}"
-    + LINGO_MENU_LINK + "{padding-left:12px!important;padding-right:12px!important;white-space:nowrap}}"
+    + LINGO_MENU_LINK + "{padding-left:10px!important;padding-right:10px!important;white-space:nowrap}}"
     "@media (min-width:1440px){"
     + LINGO_MENU_LINK + "{padding-left:16px!important;padding-right:16px!important}}"
     "</style>")
 
 
-def add_lingocorner(doc):
+def add_lingocorner(doc, root=""):
+    """root: the way from this page up to the site's top folder, e.g. "../../"."""
+    item = lingo_item(root)
     if "lcsiam-lingo-item" in doc:
-        return doc
-    doc, n = FAQ_ITEM.subn(lambda m: m.group(0) + LINGO_ITEM, doc)
+        doc = OLD_LINGO_ITEM.sub(lambda m: item, doc)
+        return OLD_LINGO_CSS.sub(lambda m: LINGO_CSS, doc)
+    doc, n = FAQ_ITEM.subn(lambda m: m.group(0) + item, doc)
     if n:
         doc = re.sub(r"</head\s*>", lambda m: LINGO_CSS + m.group(0), doc, count=1, flags=re.I)
     return doc
@@ -192,9 +213,9 @@ def fix_jsonld(m):
     return m.group(1) + json.dumps(new, ensure_ascii=False, separators=(",", ":")) + m.group(3)
 
 
-def fix_html(doc):
+def fix_html(doc, root=""):
     doc = OLD_LOGO.sub(new_logo, doc)
-    doc = add_lingocorner(doc)
+    doc = add_lingocorner(doc, root)
     for pat, rep in CONTACT:
         doc = pat.sub(rep, doc)
     doc = JSONLD.sub(fix_jsonld, doc)
@@ -217,17 +238,21 @@ def fix_html(doc):
 def main():
     dest = os.path.join(OUT, *LOGO_DIR.split("/"))
     os.makedirs(dest, exist_ok=True)
-    for name in LOGO_FILES:
+    for name in LOGO_FILES + LINGO_FILES:
         shutil.copyfile(os.path.join(ASSETS, name), os.path.join(dest, name))
     changed = 0
     for root, _, files in os.walk(OUT):
+        # links in the copy are relative (it also runs on GitHub Pages), so each
+        # page needs its own way up to the top folder
+        up = os.path.relpath(OUT, root).replace(os.sep, "/")
+        up = "" if up == "." else up + "/"
         for name in files:
             if not name.endswith((".html", ".htm")):
                 continue
             path = os.path.join(root, name)
             with open(path, encoding="utf-8", errors="surrogateescape") as f:
                 doc = f.read()
-            new = fix_html(doc)
+            new = fix_html(doc, up)
             if new != doc:
                 with open(path, "w", encoding="utf-8", errors="surrogateescape") as f:
                     f.write(new)
