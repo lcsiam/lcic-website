@@ -21,9 +21,11 @@ the Facebook, LINE and YouTube links' official icons (update_social_icons,
 in tools/social.py); the Proofreading page's documents as one list
 (rebuild_prdocs, in tools/prdocs.py); the Student Journal stories as
 photo cards (rebuild_journal, in tools/journal.py); the redesigned
-Contact Us section (rebuild_contact, in tools/contact.py); and LingoCorner
+Contact Us section (rebuild_contact, in tools/contact.py); LingoCorner
 on the E-Learning page, a band under the banner and a pop-up on entering
-(add_lingo_promo, in tools/lingopromo.py and lingopromo.html).
+(add_lingo_promo, in tools/lingopromo.py and lingopromo.html); and the
+Student Performance page's cards and tabs (style_performance, in
+tools/performance.py).
 """
 import json
 import os
@@ -39,6 +41,7 @@ from prdocs import rebuild_prdocs  # noqa: E402
 from journal import rebuild_journal  # noqa: E402
 from contact import rebuild_contact  # noqa: E402
 from lingopromo import add_lingo_promo  # noqa: E402
+from performance import style_performance  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "site"
 
@@ -329,6 +332,7 @@ def fix_html(doc, root="", page_dir=None):
     doc = rebuild_journal(doc, root, page_dir)
     doc = rebuild_contact(doc, root)
     doc = add_lingo_promo(doc, root)
+    doc = style_performance(doc)
     for pat, rep in CONTACT + CORRECTIONS:
         doc = pat.sub(rep, doc)
     doc = JSONLD.sub(fix_jsonld, doc)
