@@ -1,0 +1,125 @@
+<!--
+  LingoCorner on the E-Learning page: used by lingopromo.py (add_lingo_promo).
+  Three parts, each put into the page as it is, with {root} replaced by the
+  way up to the site's top folder ("../" on /e-learning/):
+    head     the styles, before </head>
+    section  a LingoCorner band right under the "E-Learning" banner
+    body     the pop-up that opens when the page is entered, and its script,
+             before </body>
+  The pop-up opens once per visit (sessionStorage): closing it, or moving
+  about the site and coming back in the same browser session, does not bring
+  it back. Without <dialog> support it does not open; the band is still there.
+  Each part is wrapped in lcsiam-lingo-promo comments so the next copy can
+  find and replace it.
+-->
+<!-- part: head -->
+<!-- lcsiam-lingo-promo --><style id="lcsiam-lingo-promo-css">
+.lc-lingo,.lc-lingo-pop{--lp-navy:#0b2d6b;--lp-blue:#1e5bd8;--lp-text:#475569;--lp-yellow:#ffc83d;--lp-yellow-2:#ffb800;font-family:Roboto,"Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;line-height:1.5}
+.lc-lingo *,.lc-lingo-pop *{box-sizing:border-box}
+.lc-lingo{padding:56px 20px;background:linear-gradient(135deg,#eaf4ff 0%,#d3e7ff 100%)}
+.lc-lingo .lc-lingo__inner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:32px;max-width:1100px;margin:0 auto;padding:32px 36px;background:#fff;border-radius:24px;box-shadow:0 24px 48px -24px rgba(11,45,107,.35)}
+.lc-lingo .lc-lingo__icon{display:block;width:96px;height:96px;border-radius:26px;box-shadow:0 10px 24px -10px rgba(30,91,216,.6)}
+.lc-lingo .lc-lingo__eyebrow{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lp-blue)}
+.lc-lingo .lc-lingo__title{margin:0;padding:0;line-height:1}
+.lc-lingo .lc-lingo__title img{display:block;width:auto;height:38px;max-width:100%}
+.lc-lingo .lc-lingo__tagline{margin:12px 0 6px;font-size:21px;font-weight:700;line-height:1.3;color:var(--lp-navy)}
+.lc-lingo .lc-lingo__lead{margin:0;font-size:16px;color:var(--lp-text);text-wrap:pretty}
+.lc-lingo .lc-lingo__facts,.lc-lingo-pop .lc-lingo-pop__facts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.lc-lingo .lc-lingo__facts li,.lc-lingo-pop .lc-lingo-pop__facts li{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 12px 6px 9px;font-size:14px;font-weight:600;line-height:1.2;color:var(--lp-navy);background:#eef5ff;border-radius:999px}
+.lc-lingo .lc-lingo__facts svg,.lc-lingo-pop .lc-lingo-pop__facts svg{width:16px;height:16px;flex:none;fill:var(--lp-blue)}
+.lc-lingo .lc-lingo__cta{display:flex;flex-direction:column;gap:10px;min-width:210px}
+.lc-lingo .lc-lingo__btn,.lc-lingo-pop .lc-lingo-pop__btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;font-size:16px;font-weight:700;line-height:1.2;text-align:center;text-decoration:none!important;color:var(--lp-navy);background:#fff;border:2px solid #c9dcf7;border-radius:999px;transition:background-color .15s,border-color .15s,transform .15s}
+.lc-lingo .lc-lingo__btn:hover,.lc-lingo-pop .lc-lingo-pop__btn:hover{color:var(--lp-navy);background:#f3f8ff;border-color:var(--lp-blue)}
+.lc-lingo .lc-lingo__btn--go,.lc-lingo-pop .lc-lingo-pop__btn--go{background:var(--lp-yellow);border-color:var(--lp-yellow);box-shadow:0 4px 0 #e0a800}
+.lc-lingo .lc-lingo__btn--go:hover,.lc-lingo-pop .lc-lingo-pop__btn--go:hover{background:var(--lp-yellow-2);border-color:var(--lp-yellow-2);transform:translateY(-1px)}
+.lc-lingo .lc-lingo__btn svg,.lc-lingo-pop .lc-lingo-pop__btn svg{width:18px;height:18px;flex:none;fill:currentColor}
+.lc-lingo a:focus-visible,.lc-lingo-pop a:focus-visible,.lc-lingo-pop button:focus-visible{outline:3px solid var(--lp-blue);outline-offset:3px}
+dialog.lc-lingo-pop{width:calc(100% - 32px);max-width:440px;max-height:calc(100% - 32px);margin:auto;padding:0;overflow:auto;color:var(--lp-text);background:#fff;border:0;border-radius:24px;box-shadow:0 30px 60px -20px rgba(11,25,60,.55)}
+dialog.lc-lingo-pop::backdrop{background:rgba(11,25,60,.6)}
+dialog.lc-lingo-pop[open]{animation:lc-lingo-in .28s cubic-bezier(.2,.9,.3,1.2)}
+html:has(dialog.lc-lingo-pop[open]){overflow:hidden}
+.lc-lingo-pop .lc-lingo-pop__box{position:relative;padding:0 28px 22px;text-align:center;outline:none}
+.lc-lingo-pop .lc-lingo-pop__art{position:relative;margin:0 -28px;padding:30px 0 22px;background:radial-gradient(circle at 20% 25%,#fff 0 4px,transparent 5px),radial-gradient(circle at 82% 30%,#fff 0 3px,transparent 4px),radial-gradient(circle at 70% 78%,#fff 0 5px,transparent 6px),radial-gradient(circle at 12% 80%,#fff 0 3px,transparent 4px),linear-gradient(160deg,#eaf4ff 0%,#c7e0ff 100%)}
+.lc-lingo-pop .lc-lingo-pop__art img{display:block;width:96px;height:96px;margin:0 auto;border-radius:26px;box-shadow:0 14px 28px -12px rgba(30,91,216,.7);animation:lc-lingo-bob 3s ease-in-out infinite}
+.lc-lingo-pop .lc-lingo-pop__x{position:absolute;top:12px;right:12px;display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0;padding:0;color:var(--lp-navy);background:rgba(255,255,255,.85);border:0;border-radius:50%;box-shadow:none;cursor:pointer}
+.lc-lingo-pop .lc-lingo-pop__x:hover{color:var(--lp-navy);background:#fff}
+.lc-lingo-pop .lc-lingo-pop__x svg{width:20px;height:20px;fill:currentColor}
+.lc-lingo-pop .lc-lingo-pop__mark{display:block;width:auto;height:30px;max-width:100%;margin:20px auto 0}
+.lc-lingo-pop .lc-lingo-pop__title{margin:12px 0 6px;padding:0;font-family:inherit;font-size:22px;font-weight:700;line-height:1.3;letter-spacing:0;text-transform:none;color:var(--lp-navy);text-wrap:balance}
+.lc-lingo-pop .lc-lingo-pop__text{margin:0;font-size:15.5px;text-wrap:pretty}
+.lc-lingo-pop .lc-lingo-pop__facts{justify-content:center}
+.lc-lingo-pop .lc-lingo-pop__actions{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.lc-lingo-pop .lc-lingo-pop__later{margin:12px 0 0;padding:6px 10px;font-family:inherit;font-size:14.5px;font-weight:500;text-transform:none;letter-spacing:0;color:#64748b;background:none;border:0;box-shadow:none;cursor:pointer}
+.lc-lingo-pop .lc-lingo-pop__later:hover{color:var(--lp-navy);background:none;text-decoration:underline}
+@keyframes lc-lingo-in{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes lc-lingo-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (max-width:860px){
+.lc-lingo{padding:36px 14px}
+.lc-lingo .lc-lingo__inner{grid-template-columns:minmax(0,1fr);gap:18px;padding:26px 20px;text-align:center}
+.lc-lingo .lc-lingo__icon{margin:0 auto}
+.lc-lingo .lc-lingo__title img{height:32px;margin:0 auto}
+.lc-lingo .lc-lingo__tagline{font-size:19px}
+.lc-lingo .lc-lingo__facts{justify-content:center}
+.lc-lingo .lc-lingo__cta{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){dialog.lc-lingo-pop[open],.lc-lingo-pop .lc-lingo-pop__art img{animation:none}.lc-lingo .lc-lingo__btn,.lc-lingo-pop .lc-lingo-pop__btn{transition:none}}
+</style><!-- /lcsiam-lingo-promo -->
+<!-- part: section -->
+<!-- lcsiam-lingo-promo --><section class="lc-lingo" id="lingocorner" aria-labelledby="lc-lingo-title">
+<div class="lc-lingo__inner">
+<img class="lc-lingo__icon" src="{root}wp-content/uploads/lcsiam/lingocorner-icon-96.webp" width="96" height="96" alt="" loading="lazy">
+<div class="lc-lingo__text">
+<p class="lc-lingo__eyebrow">Self-study English for university students</p>
+<h2 class="lc-lingo__title" id="lc-lingo-title"><img src="{root}wp-content/uploads/lcsiam/lingocorner-wordmark.svg" width="610" height="91" alt="LingoCorner"></h2>
+<p class="lc-lingo__tagline">Learn English in 10 minutes a day, like a game</p>
+<p class="lc-lingo__lead">Your penguin grows with your level, you race friends in a weekly league, and your teacher sees the whole class’s progress. On your phone or your computer.</p>
+<ul class="lc-lingo__facts">
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>45 lessons, A1 to C2</li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>112 grammar topics</li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>Free, no ads</li>
+</ul>
+</div>
+<div class="lc-lingo__cta">
+<a class="lc-lingo__btn lc-lingo__btn--go" href="https://lingocorner.lcsiam.com/register" target="_blank" rel="noopener">Start learning free<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></a>
+<a class="lc-lingo__btn" href="https://lingocorner.lcsiam.com/login" target="_blank" rel="noopener">Sign in</a>
+</div>
+</div>
+</section><!-- /lcsiam-lingo-promo -->
+<!-- part: body -->
+<!-- lcsiam-lingo-promo --><dialog class="lc-lingo-pop" id="lc-lingo-pop" aria-labelledby="lc-lingo-pop-title" aria-describedby="lc-lingo-pop-text">
+<div class="lc-lingo-pop__box" tabindex="-1" autofocus>
+<div class="lc-lingo-pop__art">
+<img src="{root}wp-content/uploads/lcsiam/lingocorner-icon-96.webp" width="96" height="96" alt="">
+<button type="button" class="lc-lingo-pop__x" aria-label="Close" data-lingo-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
+</div>
+<img class="lc-lingo-pop__mark" src="{root}wp-content/uploads/lcsiam/lingocorner-wordmark.svg" width="610" height="91" alt="LingoCorner">
+<h2 class="lc-lingo-pop__title" id="lc-lingo-pop-title">Learn English in 10 minutes a day</h2>
+<p class="lc-lingo-pop__text" id="lc-lingo-pop-text">Lessons at your level, every grammar topic and missions with real English, like a game. Free, with no ads.</p>
+<ul class="lc-lingo-pop__facts">
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>45 lessons, A1 to C2</li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>Phone or computer</li>
+</ul>
+<div class="lc-lingo-pop__actions">
+<a class="lc-lingo-pop__btn lc-lingo-pop__btn--go" href="https://lingocorner.lcsiam.com/register" target="_blank" rel="noopener" data-lingo-close>Start learning free<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></a>
+<a class="lc-lingo-pop__btn" href="https://lingocorner.lcsiam.com/login" target="_blank" rel="noopener" data-lingo-close>I have an account: sign in</a>
+</div>
+<button type="button" class="lc-lingo-pop__later" data-lingo-close>Maybe later</button>
+</div>
+</dialog>
+<script id="lcsiam-lingo-promo-js">
+(function () {
+  var d = document.getElementById('lc-lingo-pop');
+  if (!d || typeof d.showModal !== 'function') return;
+  var KEY = 'lcsiam-lingo-pop-seen';
+  try { if (sessionStorage.getItem(KEY)) return; } catch (e) { /* storage blocked: show it */ }
+  /* the close buttons, the two links (they open LingoCorner in a new tab) and a click outside the box close it */
+  d.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t === d || (t.closest && t.closest('[data-lingo-close]'))) d.close();
+  });
+  setTimeout(function () {
+    try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* ignore */ }
+    if (!d.open) d.showModal();
+  }, 600);
+})();
+</script><!-- /lcsiam-lingo-promo -->
