@@ -101,13 +101,14 @@ LINGO_CSS = (
 
 # Ays Popup Box pop-ups to take out, by their id in WordPress:
 #   4  "IELTS LCIC" (shown as IELTS LCSIAM), which opened over the home page
+#   5  "Timetable (Semester 1/2026)" (time-table-6.png), which opened over
+#      News & Events; its other trigger, #semester-2023, is on no page
 #   7  "Special IELTS Course for Chinese Students" (LCIC-IELTS-for-chinese.png),
 #      which opened over Exam Preparation Courses
 # Each one's box, <style> and scripts go, ending with the script that sets
 # aysPopupOptions["<id>"]; the plugin's own script then finds no pop-up and
-# does nothing. The other pop-ups (2 English Improvement Plan on Downloads,
-# 5 Timetable on News & Events, also opened by its button) are kept.
-REMOVED_POPUPS = ("4", "7")
+# does nothing. The other pop-up (2 English Improvement Plan on Downloads) is kept.
+REMOVED_POPUPS = ("4", "5", "7")
 AYS_POPUP = re.compile(
     r"""[ \t]*<div class=(["'])ays-pb-modals\s+av_pop_modals_(?:%s)\b.*?aysPopupOptions\["(?:%s)"\][^<]*</script>[ \t]*\r?\n?"""
     % ("|".join(REMOVED_POPUPS), "|".join(REMOVED_POPUPS)),
