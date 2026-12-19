@@ -17,8 +17,9 @@ search and filters added to the Downloads page (add_downloads); the
 redesigned Links / Courses with Certificate section of the E-Learning page
 (rebuild_elearning, in tools/elearning.py); the redesigned Other Languages
 card of the Academic Courses page (rebuild_otherlang, in tools/otherlang.py);
-and the Facebook, LINE and YouTube links' official icons (update_social_icons,
-in tools/social.py).
+the Facebook, LINE and YouTube links' official icons (update_social_icons,
+in tools/social.py); and the Proofreading page's documents as one list
+(rebuild_prdocs, in tools/prdocs.py).
 """
 import json
 import os
@@ -30,6 +31,7 @@ sys.dont_write_bytecode = True  # no tools/__pycache__ for the workflow's "git a
 from elearning import COURSE_LOGO_FILES, rebuild_elearning  # noqa: E402
 from otherlang import rebuild_otherlang  # noqa: E402
 from social import SOCIAL_ICON_FILES, update_social_icons  # noqa: E402
+from prdocs import rebuild_prdocs  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "site"
 
@@ -298,7 +300,7 @@ def fix_jsonld(m):
     return m.group(1) + json.dumps(new, ensure_ascii=False, separators=(",", ":")) + m.group(3)
 
 
-def fix_html(doc, root=""):
+def fix_html(doc, root="", page_dir=None):
     doc = AYS_POPUP.sub("", doc)
     doc = OLD_LOGO.sub(new_logo, doc)
     doc = add_lingocorner(doc, root)
@@ -307,6 +309,7 @@ def fix_html(doc, root=""):
     doc = rebuild_elearning(doc, root)
     doc = rebuild_otherlang(doc)
     doc = update_social_icons(doc, root)
+    doc = rebuild_prdocs(doc, page_dir)
     for pat, rep in CONTACT:
         doc = pat.sub(rep, doc)
     doc = JSONLD.sub(fix_jsonld, doc)
@@ -343,7 +346,7 @@ def main():
             path = os.path.join(root, name)
             with open(path, encoding="utf-8", errors="surrogateescape") as f:
                 doc = f.read()
-            new = fix_html(doc, up)
+            new = fix_html(doc, up, root)
             if new != doc:
                 with open(path, "w", encoding="utf-8", errors="surrogateescape") as f:
                     f.write(new)
