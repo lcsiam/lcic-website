@@ -11,7 +11,8 @@ The exceptions are CONTACT below: LCSIAM's own email and room, which are
 replaced everywhere in a page, mailto: links included; the header logo
 (OLD_LOGO), which is swapped for the Language Center logo kept in tools/assets;
 the LingoCorner logo added to the menu after FAQ (add_lingocorner);
-and the pop-ups in REMOVED_POPUPS (AYS_POPUP), which are removed.
+the pop-ups in REMOVED_POPUPS (AYS_POPUP), which are removed; and the header
+search box, made solid white with rounded corners (style_search).
 """
 import json
 import os
@@ -127,6 +128,29 @@ def add_lingocorner(doc, root=""):
     return doc
 
 
+# The search box that drops down under the header's magnifier (Element Pack's
+# search widget, "dropdown" skin). All three header templates give it a
+# see-through background and square corners; SEARCH_CSS makes it solid white
+# with rounded corners, and gives the field a thin grey outline (blue while
+# typing) so it still shows on the white.
+SEARCH_CSS = (
+    '<style id="lcsiam-search-css">'
+    ".elementor-widget-bdt-search .bdt-search-container .bdt-drop{background-color:#fff!important;"
+    "border-radius:16px!important;box-shadow:0 4px 16px rgba(11,45,107,.25)!important}"
+    ".elementor-widget-bdt-search .bdt-search-input{border:1px solid #C9D2E3!important}"
+    ".elementor-widget-bdt-search .bdt-search-input:focus{border-color:#1A4DA2!important}"
+    "</style>")
+OLD_SEARCH_CSS = re.compile(r'<style id="lcsiam-search-css">.*?</style>', re.S)
+
+
+def style_search(doc):
+    if "bdt-search-container" not in doc:
+        return doc
+    if 'id="lcsiam-search-css"' in doc:
+        return OLD_SEARCH_CSS.sub(lambda m: SEARCH_CSS, doc)
+    return re.sub(r"</head\s*>", lambda m: SEARCH_CSS + m.group(0), doc, count=1, flags=re.I)
+
+
 # LCSIAM's contact details. The WordPress site still shows the old ones, so they
 # are swapped on every page, links included. Each entry: (pattern, replacement).
 CONTACT = [
@@ -234,6 +258,7 @@ def fix_html(doc, root=""):
     doc = AYS_POPUP.sub("", doc)
     doc = OLD_LOGO.sub(new_logo, doc)
     doc = add_lingocorner(doc, root)
+    doc = style_search(doc)
     for pat, rep in CONTACT:
         doc = pat.sub(rep, doc)
     doc = JSONLD.sub(fix_jsonld, doc)
