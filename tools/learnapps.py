@@ -31,7 +31,7 @@ INTRO = ("Practise English on your phone with these apps. Click an app to open i
 # Council's own pages for its apps; WordPress sends LearnEnglish Grammar to
 # Rosetta Stone.
 LINKS = {
-    "Johnny Grammar Word Challenge": "https://www.britishcouncil.org/english/learn-online/resources-apps",
+    "Johnny Grammar Word Challenge": "https://www.britishcouncil.or.th/en/english/adults/apps/word-challenge",
     "LearnEnglish Podcasts": "https://www.britishcouncil.org/english/business/apps/learnenglish-podcasts",
     "LearnEnglish Grammar": "https://www.britishcouncil.or.th/english/adults/apps/grammar",
 }
